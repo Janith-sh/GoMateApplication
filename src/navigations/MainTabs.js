@@ -11,6 +11,7 @@ const Tab = createBottomTabNavigator();
 
 export default function MainTabs() {
   const favourites = useSelector(state => state.favourites.items);
+  const { theme } = useSelector(state => state.theme);
 
   return (
     <Tab.Navigator
@@ -24,12 +25,12 @@ export default function MainTabs() {
           else if (route.name === 'Profile') iconName = 'user';
           return <Feather name={iconName} size={size} color={color} fill={route.name === 'Favourites' && focused ? color : 'none'} />;
         },
-        tabBarActiveTintColor: '#007AFF',
-        tabBarInactiveTintColor: '#8E8E93',
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.placeholder,
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
+          backgroundColor: theme.colors.tabBarBackground,
           borderTopWidth: 1,
-          borderTopColor: '#E1E5E9',
+          borderTopColor: theme.colors.tabBarBorder,
           height: 88,
           paddingBottom: 20,
           paddingTop: 8,

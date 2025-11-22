@@ -7,6 +7,7 @@ import { toggleFavourite, saveFavourites } from '../redux/slices/favouritesSlice
 export default function DestinationCard({ item, onPress, showFavoriteButton = true }) {
   const dispatch = useDispatch();
   const favourites = useSelector(state => state.favourites.items);
+  const { theme } = useSelector(state => state.theme);
   const isFavourite = favourites.some(fav => fav.id === item.id);
 
   const handleToggleFavourite = () => {
@@ -23,7 +24,7 @@ export default function DestinationCard({ item, onPress, showFavoriteButton = tr
   };
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
+    <TouchableOpacity style={[styles.card, { backgroundColor: theme.colors.cardBackground }]} onPress={onPress} activeOpacity={0.9}>
       <View style={styles.imageContainer}>
         <Image 
           source={{ uri: item.image }} 
@@ -51,24 +52,24 @@ export default function DestinationCard({ item, onPress, showFavoriteButton = tr
       
       <View style={styles.content}>
         <View style={styles.titleRow}>
-          <Text style={styles.title} numberOfLines={1}>{item.title}</Text>
+          <Text style={[styles.title, { color: theme.colors.text }]} numberOfLines={1}>{item.title}</Text>
           <View style={styles.ratingContainer}>
             <Feather name="star" size={14} color="#FFD700" />
-            <Text style={styles.rating}>{item.rating}</Text>
+            <Text style={[styles.rating, { color: theme.colors.text }]}>{item.rating}</Text>
           </View>
         </View>
         
         <View style={styles.locationRow}>
-          <Feather name="map-pin" size={12} color="#666" />
-          <Text style={styles.location}>{item.location}</Text>
+          <Feather name="map-pin" size={12} color={theme.colors.secondaryText} />
+          <Text style={[styles.location, { color: theme.colors.secondaryText }]}>{item.location}</Text>
         </View>
         
-        <Text style={styles.description} numberOfLines={2}>
+        <Text style={[styles.description, { color: theme.colors.secondaryText }]} numberOfLines={2}>
           {item.description}
         </Text>
         
         <View style={styles.bottomRow}>
-          <Text style={styles.price}>{formatPrice(item.price)}</Text>
+          <Text style={[styles.price, { color: theme.colors.primary }]}>{formatPrice(item.price)}</Text>
           <View style={styles.categoryBadge}>
             <Text style={styles.categoryText}>{item.category}</Text>
           </View>

@@ -19,6 +19,7 @@ export default function HomeScreen({ navigation }) {
   const dispatch = useDispatch();
   const { items, status, error } = useSelector(state => state.destinations);
   const { user } = useSelector(state => state.auth);
+  const { theme } = useSelector(state => state.theme);
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredDestinations, setFilteredDestinations] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -56,25 +57,25 @@ export default function HomeScreen({ navigation }) {
   };
 
   const renderHeader = () => (
-    <View style={styles.header}>
+    <View style={[styles.header, { backgroundColor: theme.colors.headerBackground }]}>
       <View style={styles.welcomeSection}>
-        <Text style={styles.welcomeText}>Welcome back,</Text>
-        <Text style={styles.userName}>{user?.name || 'Explorer'}! 👋</Text>
-        <Text style={styles.subtitle}>Discover the beauty of Sri Lanka</Text>
+        <Text style={[styles.welcomeText, { color: theme.colors.text }]}>Welcome back,</Text>
+        <Text style={[styles.userName, { color: theme.colors.primary }]}>{user?.name || 'Explorer'}! </Text>
+        <Text style={[styles.subtitle, { color: theme.colors.secondaryText }]}>Discover the beauty of Sri Lanka</Text>
       </View>
 
-      <View style={styles.searchContainer}>
-        <Feather name="search" size={20} color="#666" style={styles.searchIcon} />
+        <View style={[styles.searchContainer, { backgroundColor: theme.colors.inputBackground }]}>
+        <Feather name="search" size={20} color={theme.colors.placeholder} style={styles.searchIcon} />
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, { color: theme.colors.text }]}
           placeholder="Search destinations..."
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholderTextColor="#999"
+          placeholderTextColor={theme.colors.placeholder}
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
-            <Feather name="x" size={18} color="#666" />
+            <Feather name="x" size={18} color={theme.colors.placeholder} />
           </TouchableOpacity>
         )}
       </View>
@@ -89,14 +90,16 @@ export default function HomeScreen({ navigation }) {
             <TouchableOpacity
               style={[
                 styles.categoryButton,
-                selectedCategory === item && styles.categoryButtonActive
+                { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+                selectedCategory === item && { backgroundColor: theme.colors.primary }
               ]}
               onPress={() => setSelectedCategory(item)}
             >
               <Text
                 style={[
                   styles.categoryText,
-                  selectedCategory === item && styles.categoryTextActive
+                  { color: theme.colors.text },
+                  selectedCategory === item && { color: '#fff' }
                 ]}
               >
                 {item}
@@ -108,10 +111,10 @@ export default function HomeScreen({ navigation }) {
       </View>
 
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>
+        <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
           {selectedCategory === 'All' ? 'Popular Destinations' : `${selectedCategory} Places`}
         </Text>
-        <Text style={styles.sectionCount}>{filteredDestinations.length} places</Text>
+        <Text style={[styles.sectionCount, { color: theme.colors.secondaryText }]}>{filteredDestinations.length} places</Text>
       </View>
     </View>
   );
@@ -125,9 +128,9 @@ export default function HomeScreen({ navigation }) {
 
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
-      <Feather name="map-pin" size={64} color="#CCC" />
-      <Text style={styles.emptyTitle}>No destinations found</Text>
-      <Text style={styles.emptyText}>
+      <Feather name="map-pin" size={64} color={theme.colors.disabled} />
+      <Text style={[styles.emptyTitle, { color: theme.colors.text }]}>No destinations found</Text>
+      <Text style={[styles.emptyText, { color: theme.colors.secondaryText }]}>
         {searchQuery ? 'Try adjusting your search terms' : 'Check back later for new destinations'}
       </Text>
     </View>
@@ -135,21 +138,21 @@ export default function HomeScreen({ navigation }) {
 
   const renderError = () => (
     <View style={styles.errorState}>
-      <Feather name="wifi-off" size={64} color="#FF6B6B" />
-      <Text style={styles.errorTitle}>Something went wrong</Text>
-      <Text style={styles.errorText}>{error}</Text>
-      <TouchableOpacity style={styles.retryButton} onPress={onRefresh}>
-        <Text style={styles.retryButtonText}>Try Again</Text>
+      <Feather name="wifi-off" size={64} color={theme.colors.error} />
+      <Text style={[styles.errorTitle, { color: theme.colors.text }]}>Something went wrong</Text>
+      <Text style={[styles.errorText, { color: theme.colors.secondaryText }]}>{error}</Text>
+      <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.colors.primary }]} onPress={onRefresh}>
+        <Text style={[styles.retryButtonText, { color: '#fff' }]}>Try Again</Text>
       </TouchableOpacity>
     </View>
   );
 
   if (status === 'loading' && items.length === 0) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <View style={styles.loadingState}>
-          <ActivityIndicator size="large" color="#007AFF" />
-          <Text style={styles.loadingText}>Loading destinations...</Text>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <Text style={[styles.loadingText, { color: theme.colors.text }]}>Loading destinations...</Text>
         </View>
       </SafeAreaView>
     );
@@ -157,14 +160,14 @@ export default function HomeScreen({ navigation }) {
 
   if (status === 'failed') {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
         {renderError()}
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <FlatList
         data={filteredDestinations}
         keyExtractor={(item) => item.id.toString()}
@@ -175,7 +178,8 @@ export default function HomeScreen({ navigation }) {
           <RefreshControl
             refreshing={status === 'loading'}
             onRefresh={onRefresh}
-            colors={['#007AFF']}
+            colors={[theme.colors.primary]}
+            tintColor={theme.colors.primary}
           />
         }
         showsVerticalScrollIndicator={false}

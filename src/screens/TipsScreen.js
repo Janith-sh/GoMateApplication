@@ -8,8 +8,10 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useSelector } from 'react-redux';
 
 const TipsScreen = () => {
+  const { theme } = useSelector(state => state.theme);
   const tipsData = [
     {
       id: 1,
@@ -90,18 +92,18 @@ const TipsScreen = () => {
   ];
 
   const TipCard = ({ tip }) => (
-    <View style={[styles.tipCard, { borderLeftColor: tip.color }]}>
+    <View style={[styles.tipCard, { backgroundColor: theme.colors.cardBackground, borderLeftColor: tip.color }]}>
       <View style={styles.tipHeader}>
         <View style={[styles.iconContainer, { backgroundColor: tip.color }]}>
           <Feather name={tip.icon} size={24} color="#fff" />
         </View>
-        <Text style={styles.tipTitle}>{tip.title}</Text>
+        <Text style={[styles.tipTitle, { color: theme.colors.text }]}>{tip.title}</Text>
       </View>
       <View style={styles.tipContent}>
         {tip.tips.map((tipItem, index) => (
           <View key={index} style={styles.tipItem}>
             <View style={[styles.bullet, { backgroundColor: tip.color }]} />
-            <Text style={styles.tipText}>{tipItem}</Text>
+            <Text style={[styles.tipText, { color: theme.colors.secondaryText }]}>{tipItem}</Text>
           </View>
         ))}
       </View>
@@ -109,10 +111,10 @@ const TipsScreen = () => {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Travel Tips & Guides</Text>
-        <Text style={styles.headerSubtitle}>Essential information for your Sri Lankan adventure</Text>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <View style={[styles.header, { backgroundColor: theme.colors.card, borderBottomColor: theme.colors.border }]}>
+        <Text style={[styles.headerTitle, { color: theme.colors.text }]}>Travel Tips & Guides</Text>
+        <Text style={[styles.headerSubtitle, { color: theme.colors.secondaryText }]}>Essential information for your Sri Lankan adventure</Text>
       </View>
       
       <ScrollView 

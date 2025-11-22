@@ -6,16 +6,23 @@ import {
   SafeAreaView, 
   TouchableOpacity,
   ScrollView,
-  Alert
+  Alert,
+  Switch
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { Feather } from '@expo/vector-icons';
 import { logoutUser } from '../redux/slices/authSlice';
+import { toggleTheme } from '../redux/slices/themeSlice';
 
 export default function ProfileScreen() {
   const dispatch = useDispatch();
   const { user } = useSelector(state => state.auth);
   const favourites = useSelector(state => state.favourites.items);
+  const { isDarkMode, theme } = useSelector(state => state.theme);
+
+  const handleThemeToggle = () => {
+    dispatch(toggleTheme());
+  };
 
   const handleLogout = () => {
     Alert.alert(
@@ -63,6 +70,13 @@ export default function ProfileScreen() {
       onPress: () => Alert.alert('Coming Soon', 'This feature will be available soon!')
     },
     {
+      icon: isDarkMode ? 'sun' : 'moon',
+      label: 'Dark Mode',
+      onPress: handleThemeToggle,
+      showSwitch: true,
+      switchValue: isDarkMode
+    },
+    {
       icon: 'bell',
       label: 'Notifications',
       onPress: () => Alert.alert('Coming Soon', 'This feature will be available soon!')
@@ -85,9 +99,9 @@ export default function ProfileScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
+        <View style={[styles.header, { backgroundColor: theme.colors.card }]}>
           <View style={styles.avatarContainer}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>
@@ -95,50 +109,59 @@ export default function ProfileScreen() {
               </Text>
             </View>
           </View>
-          <Text style={styles.userName}>{user?.name || 'User'}</Text>
-          <Text style={styles.userEmail}>{user?.email || 'user@example.com'}</Text>
+          <Text style={[styles.userName, { color: theme.colors.text }]}>{user?.name || 'User'}</Text>
+          <Text style={[styles.userEmail, { color: theme.colors.secondaryText }]}>{user?.email || 'user@example.com'}</Text>
         </View>
 
-        <View style={styles.statsContainer}>
+        <View style={[styles.statsContainer, { backgroundColor: theme.colors.card }]}>
           {profileStats.map((stat, index) => (
             <View key={index} style={styles.statItem}>
-              <View style={[styles.statIcon, { backgroundColor: `${stat.color}20` }]}>
-                <Feather name={stat.icon} size={24} color={stat.color} />
+              <View style={[styles.statIcon, { backgroundColor: stat.color }]}>
+                <Feather name={stat.icon} size={24} color="#fff" />
               </View>
-              <Text style={styles.statValue}>{stat.value}</Text>
-              <Text style={styles.statLabel}>{stat.label}</Text>
+              <Text style={[styles.statValue, { color: theme.colors.text }]}>{stat.value}</Text>
+              <Text style={[styles.statLabel, { color: theme.colors.secondaryText }]}>{stat.label}</Text>
             </View>
           ))}
         </View>
 
-        <View style={styles.menuContainer}>
-          <Text style={styles.menuTitle}>Settings</Text>
+        <View style={[styles.menuContainer, { backgroundColor: theme.colors.card }]}>
+          <Text style={[styles.menuTitle, { color: theme.colors.text }]}>Settings</Text>
           {menuItems.map((item, index) => (
             <TouchableOpacity 
               key={index} 
-              style={styles.menuItem} 
+              style={[styles.menuItem, { borderBottomColor: theme.colors.border }]} 
               onPress={item.onPress}
               activeOpacity={0.7}
             >
               <View style={styles.menuItemLeft}>
                 <View style={styles.menuIcon}>
-                  <Feather name={item.icon} size={20} color="#666" />
+                  <Feather name={item.icon} size={20} color={theme.colors.primary} />
                 </View>
-                <Text style={styles.menuLabel}>{item.label}</Text>
+                <Text style={[styles.menuLabel, { color: theme.colors.text }]}>{item.label}</Text>
               </View>
-              <Feather name="chevron-right" size={20} color="#CCC" />
+              {item.showSwitch ? (
+                <Switch
+                  value={item.switchValue}
+                  onValueChange={item.onPress}
+                  trackColor={{ false: theme.colors.disabled, true: theme.colors.primary }}
+                  thumbColor={item.switchValue ? '#fff' : '#f4f3f4'}
+                />
+              ) : (
+                <Feather name="chevron-right" size={20} color={theme.colors.placeholder} />
+              )}
             </TouchableOpacity>
           ))}
         </View>
 
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Feather name="log-out" size={20} color="#FF6B6B" />
-          <Text style={styles.logoutText}>Logout</Text>
+        <TouchableOpacity style={[styles.logoutButton, { backgroundColor: theme.colors.card, borderColor: theme.colors.error }]} onPress={handleLogout}>
+          <Feather name="log-out" size={20} color={theme.colors.error} />
+          <Text style={[styles.logoutText, { color: theme.colors.error }]}>Logout</Text>
         </TouchableOpacity>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>GoMate v1.0</Text>
-          <Text style={styles.footerSubtext}>Made with ❤️ for Sri Lanka</Text>
+          <Text style={[styles.footerText, { color: theme.colors.secondaryText }]}>GoMate v1.0</Text>
+          <Text style={[styles.footerSubtext, { color: theme.colors.placeholder }]}>Made with ❤️ for Sri Lanka</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
