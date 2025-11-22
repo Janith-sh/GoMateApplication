@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import MainStack from './MainStack';
 import FavouritesScreen from '../screens/FavouritesScreen';
+import TipsScreen from '../screens/TipsScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 
 const Tab = createBottomTabNavigator();
@@ -19,6 +20,7 @@ export default function MainTabs() {
           let iconName;
           if (route.name === 'HomeTab') iconName = 'home';
           else if (route.name === 'Favourites') iconName = focused ? 'heart' : 'heart';
+          else if (route.name === 'Tips') iconName = 'compass';
           else if (route.name === 'Profile') iconName = 'user';
           return <Feather name={iconName} size={size} color={color} fill={route.name === 'Favourites' && focused ? color : 'none'} />;
         },
@@ -66,6 +68,14 @@ export default function MainTabs() {
             fontSize: 10,
             fontWeight: '600'
           }
+        }}
+      />
+      <Tab.Screen 
+        name="Tips" 
+        component={TipsScreen} 
+        options={{ 
+          title: 'Tips & Guides',
+          tabBarLabel: 'Tips'
         }}
       />
       <Tab.Screen 
